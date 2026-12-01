@@ -1,0 +1,624 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>表情包色彩传播力洞察报告</title>
+<style>
+:root{
+  --ink:#2b2f36;--muted:#7a828e;--line:#e3e0d8;--paper:#faf7f0;--card:#ffffff;
+  --yellow:#f5b800;--brown:#a9744f;--mono:#3a3f47;--pink:#f28bb4;--white-c:#e8e4da;
+  --green:#5cb85c;--blue:#4a90d9;--red:#e05252;
+  --swatch:#f5b800;--accent:#c99a2e;--top-bg:#faf7f0ee;
+  --hero-from:#fffdf7;--hero-to:#f4efe3;--hero-glow:#f5b8002b;
+  --tag-fg:#9a7b2d;--tag-bg:#f7ecd2;--tag-bd:#e5d3a1;
+  --th-bg:#f6f1e4;--th-fg:#8a7440;--td-line:#f0ede4;--tr-hover:#fdfaf2;
+  --pull-bg1:#f7ecd2;--pull-bg2:#fdf6e6;--pull-fg:#7a6224;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth;scroll-padding-top:84px}
+body{background:var(--paper);color:var(--ink);font-family:"PingFang SC","Microsoft YaHei","Microsoft YaHei UI",sans-serif;line-height:1.85;font-size:16px;transition:background-color .35s ease,color .35s ease}
+.wrap{max-width:1080px;margin:0 auto;padding:0 32px}
+main.wrap{padding-bottom:64px}
+a{color:inherit}
+
+/* 顶栏 */
+.top{position:sticky;top:0;z-index:50;background:var(--top-bg);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);transition:background-color .35s ease,border-color .35s ease}
+.top-inner{display:flex;align-items:center;gap:24px;min-height:60px}
+.brand{font-weight:800;font-size:15px;letter-spacing:1px;white-space:nowrap}
+.brand i{display:inline-block;width:14px;height:14px;border-radius:50%;background:var(--swatch);margin-right:8px;vertical-align:-1px;transition:background-color .35s ease,transform .3s ease}
+.nav{display:flex;gap:18px;font-size:13px;color:var(--muted);flex-wrap:wrap}
+.nav a{text-decoration:none;padding:4px 0;border-bottom:2px solid transparent;transition:color .2s,border-color .2s}
+.nav a:hover{color:var(--ink);border-color:var(--accent)}
+
+/* Hero */
+.hero{position:relative;overflow:hidden;padding:72px 0 56px;background:
+  radial-gradient(circle at 88% 18%,var(--hero-glow) 0,transparent 36%),
+  radial-gradient(circle at 8% 85%,var(--hero-glow) 0,transparent 32%),
+  linear-gradient(135deg,var(--hero-from),var(--hero-to));
+  border-bottom:1px solid var(--line);transition:border-color .35s ease}
+.hero:before,.hero:after{content:"";position:absolute;top:0;bottom:0;width:44%;pointer-events:none;background-size:cover;background-position:center;opacity:.28}
+.hero:before{left:0;background-image:url("img/HIAKt2IbMAAm2j4.jpg");-webkit-mask-image:linear-gradient(to right,#000 0%,#000 45%,transparent 100%);mask-image:linear-gradient(to right,#000 0%,#000 45%,transparent 100%)}
+.hero:after{right:0;background-image:url("img/20260819175851_68714.jpg");-webkit-mask-image:linear-gradient(to left,#000 0%,#000 45%,transparent 100%);mask-image:linear-gradient(to left,#000 0%,#000 45%,transparent 100%)}
+.hero .wrap{position:relative;z-index:1}
+.tag{display:inline-block;font-size:13px;letter-spacing:2px;color:var(--tag-fg);background:var(--tag-bg);border:1px solid var(--tag-bd);border-radius:6px;padding:3px 12px;margin-bottom:20px;transition:color .35s ease,background-color .35s ease,border-color .35s ease}
+.hero h1{font-size:clamp(32px,4.6vw,54px);line-height:1.25;font-weight:800;letter-spacing:1px}
+.hero h1 em{font-style:normal;color:var(--accent);transition:color .35s ease}
+.hero .sub{font-size:clamp(17px,2vw,22px);color:#5c6470;margin-top:16px;max-width:760px}
+.hero-meta{display:flex;gap:22px;flex-wrap:wrap;font-size:13px;color:var(--muted);margin-top:26px}
+.swatches{display:flex;gap:12px;margin-top:30px;flex-wrap:wrap}
+.swatch{position:relative;width:36px;height:36px;border-radius:11px;border:2.5px solid #fff;background:var(--sw);box-shadow:0 3px 10px #0002;cursor:pointer;padding:0;outline:none;-webkit-tap-highlight-color:transparent;transition:transform .24s cubic-bezier(.34,1.56,.64,1),box-shadow .24s ease,border-color .24s ease}
+.swatch:hover{transform:translateY(-5px) scale(1.12);box-shadow:0 10px 20px #00000024,0 0 0 3px color-mix(in srgb,var(--sw) 35%,transparent)}
+.swatch:focus-visible{box-shadow:0 0 0 3px var(--accent),0 6px 16px #0003}
+.swatch:active{transform:translateY(1px) scale(.9);transition-duration:.08s}
+.swatch.is-active{transform:translateY(-3px) scale(1.08);box-shadow:0 8px 18px #00000022,0 0 0 2.5px var(--accent)}
+.swatch.is-active:hover{transform:translateY(-6px) scale(1.14)}
+.swatch:before{content:"";position:absolute;inset:0;margin:auto;width:8px;height:8px;border-radius:50%;background:var(--dot-c,#fff);opacity:0;transform:scale(0);transition:transform .24s cubic-bezier(.34,1.56,.64,1),opacity .2s ease}
+.swatch.is-active:before{opacity:.95;transform:scale(1)}
+.swatch:after{content:"";position:absolute;inset:-3px;border-radius:13px;border:2px solid var(--sw);opacity:0;pointer-events:none}
+.swatch.is-popping{animation:sw-bounce .42s cubic-bezier(.34,1.56,.64,1)}
+.swatch.is-popping:after{animation:sw-ripple .48s ease-out}
+@keyframes sw-bounce{0%{transform:scale(.86)}55%{transform:translateY(-6px) scale(1.16)}100%{transform:translateY(-3px) scale(1.08)}}
+@keyframes sw-ripple{0%{opacity:.75;transform:scale(.95)}100%{opacity:0;transform:scale(1.65)}}
+
+/* 主题色板变量 */
+html[data-theme="brown"]{
+  --swatch:#a9744f;--accent:#8f5b38;--paper:#f9f5f1;--top-bg:#f9f5f1ee;--line:#e4dad1;
+  --hero-from:#fdfaf7;--hero-to:#f1e7dd;--hero-glow:#a9744f28;
+  --tag-fg:#7c4d2f;--tag-bg:#f2e4d8;--tag-bd:#dfc6b2;
+  --th-bg:#f3eae2;--th-fg:#7c4d2f;--td-line:#efe6de;--tr-hover:#fbf7f3;
+  --pull-bg1:#f2e4d8;--pull-bg2:#fbf5ef;--pull-fg:#6e4226;
+}
+html[data-theme="mono"]{
+  --swatch:#3a3f47;--accent:#2d333b;--paper:#f5f6f8;--top-bg:#f5f6f8ee;--line:#dcdfe5;
+  --hero-from:#fbfcfd;--hero-to:#eaedf2;--hero-glow:#3a3f4722;
+  --tag-fg:#2d333b;--tag-bg:#e6e9ef;--tag-bd:#cfd4de;
+  --th-bg:#eceff4;--th-fg:#3a3f47;--td-line:#e7eaef;--tr-hover:#f7f8fa;
+  --pull-bg1:#e6e9ef;--pull-bg2:#f4f6f9;--pull-fg:#262b33;
+}
+html[data-theme="pink"]{
+  --swatch:#f28bb4;--accent:#d45d8d;--paper:#fcf6f9;--top-bg:#fcf6f9ee;--line:#ead8e0;
+  --hero-from:#fffafd;--hero-to:#f8e8f0;--hero-glow:#f28bb430;
+  --tag-fg:#b34673;--tag-bg:#fae2ec;--tag-bd:#efc3d6;
+  --th-bg:#f9e8ef;--th-fg:#a8446d;--td-line:#f3e2e9;--tr-hover:#fef6f9;
+  --pull-bg1:#fae2ec;--pull-bg2:#fef3f8;--pull-fg:#9e3b64;
+}
+html[data-theme="white"]{
+  --swatch:#cfc7b6;--accent:#7a6f5a;--paper:#fbfaf7;--top-bg:#fbfaf7ee;--line:#e5e1d8;
+  --hero-from:#ffffff;--hero-to:#f1eee6;--hero-glow:#cfc7b640;
+  --tag-fg:#695f4d;--tag-bg:#f0ece2;--tag-bd:#dcd6c8;
+  --th-bg:#f2efe8;--th-fg:#695f4d;--td-line:#ece8df;--tr-hover:#faf8f4;
+  --pull-bg1:#efeae0;--pull-bg2:#faf8f3;--pull-fg:#5b5242;
+}
+html[data-theme="green"]{
+  --swatch:#5cb85c;--accent:#3d9140;--paper:#f5faf5;--top-bg:#f5faf5ee;--line:#d6e6d6;
+  --hero-from:#fafefa;--hero-to:#e6f3e6;--hero-glow:#5cb85c28;
+  --tag-fg:#2f7a32;--tag-bg:#e1f3e1;--tag-bd:#bfe2bf;
+  --th-bg:#e7f4e7;--th-fg:#317534;--td-line:#e1eee1;--tr-hover:#f4fbf4;
+  --pull-bg1:#e1f3e1;--pull-bg2:#f2fbf2;--pull-fg:#2a682d;
+}
+html[data-theme="blue"]{
+  --swatch:#4a90d9;--accent:#2f73ba;--paper:#f4f8fc;--top-bg:#f4f8fcee;--line:#d5e1ee;
+  --hero-from:#fafdff;--hero-to:#e5eff9;--hero-glow:#4a90d928;
+  --tag-fg:#255f9c;--tag-bg:#e0eefb;--tag-bd:#bdd7f2;
+  --th-bg:#e6f0fa;--th-fg:#28609c;--td-line:#e0ebf5;--tr-hover:#f4f9fe;
+  --pull-bg1:#e0eefb;--pull-bg2:#f1f7fd;--pull-fg:#215387;
+}
+html[data-theme="red"]{
+  --swatch:#e05252;--accent:#c93b3b;--paper:#fcf6f6;--top-bg:#fcf6f6ee;--line:#ebd8d8;
+  --hero-from:#fffafa;--hero-to:#f8e7e7;--hero-glow:#e0525226;
+  --tag-fg:#ad3030;--tag-bg:#fbe2e2;--tag-bd:#efc2c2;
+  --th-bg:#f9e7e7;--th-fg:#a63232;--td-line:#f3e1e1;--tr-hover:#fef6f6;
+  --pull-bg1:#fbe2e2;--pull-bg2:#fef3f3;--pull-fg:#962828;
+}
+
+/* 速览卡片 */
+.section{padding:56px 0 8px}
+.kicker{font-size:12px;letter-spacing:3px;color:var(--accent);font-weight:700;margin-bottom:8px;transition:color .35s ease}
+h2{font-size:clamp(24px,3vw,32px);font-weight:800;letter-spacing:.5px;margin-bottom:6px}
+.section-lead{color:var(--muted);font-size:15px;margin-bottom:28px;max-width:820px}
+.quick-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
+.quick-card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px 22px;box-shadow:0 6px 20px #4a443608;text-decoration:none;display:block;transition:transform .2s,box-shadow .2s,border-color .25s}
+.quick-card:hover{transform:translateY(-3px);box-shadow:0 12px 28px #4a443614;border-color:var(--tag-bd)}
+.quick-card small{font-size:12px;letter-spacing:2px;color:var(--accent);font-weight:700;transition:color .35s ease}
+.quick-card h3{font-size:20px;margin:8px 0 8px;font-weight:800}
+.quick-card p{font-size:14px;color:#646c78;line-height:1.75}
+.quick-card .dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:6px;vertical-align:-1px}
+
+/* 数据条 */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin:34px 0 8px}
+.stat{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px;text-align:center;transition:border-color .35s ease}
+.stat b{display:block;font-size:clamp(24px,3vw,34px);font-weight:800;color:var(--accent);line-height:1.3;transition:color .35s ease}
+.stat span{font-size:13px;color:var(--muted)}
+
+/* 机制三卡 */
+.mech-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px;margin-top:26px}
+.mech{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:24px;position:relative;overflow:hidden}
+.mech:before{content:"";position:absolute;top:0;left:0;right:0;height:4px;background:var(--mc,#f5b800)}
+.mech h3{font-size:18px;font-weight:800;margin-bottom:10px}
+.mech p{font-size:14px;color:#5c6470;line-height:1.8}
+.mech .num{font-size:13px;font-weight:800;color:var(--mc,#f5b800);letter-spacing:1px}
+
+/* 图表容器 */
+.figure{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:28px 26px 20px;margin:26px 0;box-shadow:0 8px 26px #4a44360a}
+.figure h3{font-size:18px;font-weight:800;margin-bottom:4px}
+.figure .cap{font-size:13px;color:var(--muted);margin-bottom:18px}
+.figure svg{display:block;width:100%;height:auto}
+.fig-note{font-size:12px;color:#9aa1ab;margin-top:14px;border-top:1px dashed var(--line);padding-top:10px}
+
+/* 时间线 */
+.timeline-stage{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:32px;align-items:start;margin:30px 0 14px}
+.timeline{position:relative;padding-left:26px}
+.timeline:before{content:"";position:absolute;left:7px;top:36px;bottom:36px;width:2px;background:linear-gradient(#3a3f47,#f5b800 18%,#5cb85c 42%,#f28bb4 65%,#a9744f 84%,#f5b800)}
+.t-item{position:relative;display:flex;align-items:center;gap:18px;padding-left:18px;margin-bottom:22px;cursor:pointer}
+.t-item:last-child{margin-bottom:0}
+.t-item:before{content:"";position:absolute;left:-26px;top:50%;transform:translateY(-50%);width:16px;height:16px;border-radius:50%;background:var(--tc,#f5b800);border:3px solid #fff;box-shadow:0 0 0 2px var(--tc,#f5b800);transition:transform .2s ease}
+.t-item.is-selected:before{transform:translateY(-50%) scale(1.2)}
+.t-thumb{width:72px;height:72px;border-radius:14px;object-fit:cover;flex-shrink:0;background:#fff;border:2px solid #fff;box-shadow:0 4px 14px #00000014,0 0 0 1px var(--line);cursor:pointer;transition:transform .24s cubic-bezier(.34,1.56,.64,1),box-shadow .24s ease}
+.t-thumb:hover{transform:scale(1.09) rotate(-2deg);box-shadow:0 8px 20px #00000020,0 0 0 2px var(--tc,#f5b800)}
+.t-thumb:active{transform:scale(.92)!important;transition-duration:.08s}
+.t-item.is-selected .t-thumb{transform:scale(1.07);box-shadow:0 8px 20px #00000024,0 0 0 3px var(--tc,#f5b800)}
+.t-body{min-width:0;flex:1}
+.t-item .year{display:block;font-size:13px;font-weight:800;color:var(--tc,#c99a2e);letter-spacing:1px;line-height:1.4}
+.t-item h4{font-size:17px;font-weight:800;margin:2px 0 4px}
+.t-item h4 .chip{display:inline-block;font-size:12px;font-weight:600;color:#fff;background:var(--tc,#f5b800);border-radius:20px;padding:1px 10px;margin-left:8px;vertical-align:2px}
+.t-item p{font-size:14px;color:#5c6470}
+.t-preview{position:sticky;top:96px;background:var(--card);border:1px solid var(--line);border-top:4px solid var(--pc,var(--accent));border-radius:20px;padding:16px;box-shadow:0 14px 36px #00000012;opacity:0;visibility:hidden;transform:translateY(8px) scale(.94);pointer-events:none;transition:opacity .22s ease,transform .28s cubic-bezier(.34,1.56,.64,1),visibility .22s,border-color .25s ease}
+.t-preview.is-open{opacity:1;visibility:visible;transform:translateY(0) scale(1);pointer-events:auto}
+.t-preview-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.t-preview-title{font-size:15px;font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.t-preview-chip{display:inline-block;font-size:11px;font-weight:600;color:#fff;background:var(--pc,var(--accent));border-radius:20px;padding:1px 9px;margin-left:6px;vertical-align:1px}
+.t-preview-close{width:26px;height:26px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--muted);font-size:16px;line-height:1;cursor:pointer;flex-shrink:0;display:inline-flex;align-items:center;justify-content:center;transition:color .2s,transform .15s}
+.t-preview-close:hover{color:var(--ink);transform:scale(1.1)}
+.t-preview img{display:block;width:100%;aspect-ratio:1/1;object-fit:cover;border-radius:14px;background:#fff;border:1px solid var(--line)}
+.t-preview.is-switching img{animation:pv-pop .3s cubic-bezier(.34,1.56,.64,1)}
+.t-preview-year{font-size:12px;font-weight:700;color:var(--muted);margin-top:10px;text-align:center;letter-spacing:1px}
+@keyframes pv-pop{0%{transform:scale(.88);opacity:.65}100%{transform:scale(1);opacity:1}}
+
+/* 表格 */
+.table-wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:16px;margin:24px 0;transition:border-color .35s ease}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:640px}
+th{background:var(--th-bg);text-align:left;padding:12px 16px;font-size:13px;letter-spacing:1px;color:var(--th-fg);border-bottom:1px solid var(--line);white-space:nowrap;transition:background-color .35s ease,color .35s ease,border-color .35s ease}
+td{padding:12px 16px;border-bottom:1px solid var(--td-line);vertical-align:top;transition:background-color .2s ease,border-color .35s ease}
+tr:last-child td{border-bottom:none}
+tr:hover td{background:var(--tr-hover)}
+.c-dot{display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;vertical-align:-1px;border:1px solid #0001}
+.rank{font-weight:800;color:var(--accent);transition:color .35s ease}
+
+/* 结论卡 */
+.concl-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:18px;margin-top:26px}
+.concl{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--cc,#f5b800);border-radius:14px;padding:22px 24px}
+.concl h3{font-size:17px;font-weight:800;margin-bottom:8px}
+.concl p{font-size:14px;color:#5c6470}
+.pull{margin:36px 0;padding:26px 30px;background:linear-gradient(110deg,var(--pull-bg1),var(--pull-bg2));border-left:5px solid var(--accent);border-radius:0 16px 16px 0;font-size:clamp(18px,2.4vw,24px);font-weight:800;line-height:1.7;color:var(--pull-fg);transition:color .35s ease,border-color .35s ease}
+
+/* 来源与页脚 */
+.sources{font-size:13px;color:var(--muted);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:20px 24px;margin:26px 0}
+.sources li{margin:4px 0 4px 18px}
+.sources a{color:var(--th-fg)}
+footer{border-top:1px solid var(--line);margin-top:56px;padding:28px 0 40px;font-size:13px;color:var(--muted)}
+.notice{font-size:12px;color:#9aa1ab;margin-top:10px}
+
+@media(max-width:860px){
+  .quick-grid,.mech-grid,.concl-grid,.timeline-stage{grid-template-columns:1fr}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .nav{display:none}
+  .t-preview{position:fixed;right:16px;bottom:16px;top:auto;width:210px;z-index:60;box-shadow:0 18px 42px #0000002b}
+}
+@media(max-width:560px){
+  .wrap{padding:0 18px}
+  .hero{padding:48px 0 40px}
+  .figure{padding:18px 14px}
+  .stats{grid-template-columns:1fr 1fr;gap:10px}
+  .t-item{gap:12px;padding-left:14px}
+  .t-thumb{width:58px;height:58px;border-radius:12px}
+}
+@media print{
+  .top,.t-preview{display:none}
+  body{background:#fff}
+  .figure,.quick-card,.mech,.concl,.stat,.t-item{break-inside:avoid;box-shadow:none}
+  .section{padding:28px 0 4px}
+}
+</style>
+</head>
+<body>
+
+<header class="top"><div class="wrap top-inner">
+  <span class="brand"><i></i>色彩传播力洞察</span>
+  <nav class="nav">
+    <a href="#s1">黄色为何赢</a><a href="#s2">颜色档案</a><a href="#s3">传播度排名</a><a href="#s4">其他颜色</a><a href="#s5">核心结论</a>
+  </nav>
+</div></header>
+
+<div class="hero"><div class="wrap">
+  <h1>什么颜色在<em>统治</em>中文互联网？</h1>
+  <div class="swatches" role="group" aria-label="切换页面主题色">
+    <button type="button" class="swatch is-active" data-theme="yellow" style="--sw:#f5b800" aria-label="切换黄色主题" aria-pressed="true"></button>
+    <button type="button" class="swatch" data-theme="brown" style="--sw:#a9744f" aria-label="切换棕色主题" aria-pressed="false"></button>
+    <button type="button" class="swatch" data-theme="mono" style="--sw:#3a3f47" aria-label="切换黑白主题" aria-pressed="false"></button>
+    <button type="button" class="swatch" data-theme="pink" style="--sw:#f28bb4" aria-label="切换粉色主题" aria-pressed="false"></button>
+    <button type="button" class="swatch" data-theme="white" style="--sw:#f0ece2;--dot-c:#695f4d" aria-label="切换白色主题" aria-pressed="false"></button>
+    <button type="button" class="swatch" data-theme="green" style="--sw:#5cb85c" aria-label="切换绿色主题" aria-pressed="false"></button>
+    <button type="button" class="swatch" data-theme="blue" style="--sw:#4a90d9" aria-label="切换蓝色主题" aria-pressed="false"></button>
+    <button type="button" class="swatch" data-theme="red" style="--sw:#e05252" aria-label="切换红色主题" aria-pressed="false"></button>
+  </div>
+</div></div>
+
+<main class="wrap">
+
+<!-- 速览 -->
+<section class="section" id="overview">
+  <div class="kicker">READ IN 3 MINUTES</div>
+  <h2>三分钟速览</h2>
+  <p class="section-lead">黄色靠生理醒目度垄断系统表情十五年；棕色靠毛绒治愈感成为 2024 年后的最大赢家；黑白靠文字梗拿下实际发送量第一。</p>
+  <div class="quick-grid">
+    <a class="quick-card" href="#s1"><small>01 / 机制</small><h3><span class="dot" style="background:#f5b800"></span>黄色为何赢</h3><p>黄光同时激活红、绿两种视锥细胞，感知亮度最高；叠加快乐暗示与低二创门槛，形成模因裂变。</p></a>
+    <a class="quick-card" href="#s3"><small>02 / 数据</small><h3><span class="dot" style="background:#a9744f"></span>颜色传播度排名</h3><p>按爆火 IP 数量 × 持续年限 × 发送量级三维打分：黄、棕、黑白居前三，粉色上升最快。</p></a>
+    <a class="quick-card" href="#s5"><small>03 / 结论</small><h3><span class="dot" style="background:#f28bb4"></span>时代情绪换色</h3><p>从"斗图攻击"到"精神按摩"，主流色从高明度黄转向低饱和暖棕粉。颜色是情绪的晴雨表。</p></a>
+  </div>
+  <div class="stats">
+    <div class="stat"><b>38亿+</b><span>微信表情日均发送量（次）</span></div>
+    <div class="stat"><b>31%</b><span>熊猫头占 95 后表情发送比例</span></div>
+    <div class="stat"><b>300亿+</b><span>QQ「呲牙」年发送量（次）</span></div>
+    <div class="stat"><b>78.6亿+</b><span>#熊猫头表情包 话题阅读量</span></div>
+  </div>
+</section>
+
+<!-- S1 黄色机制 -->
+<section class="section" id="s1">
+  <div class="kicker">CHAPTER 01</div>
+  <h2>黄色为何统治中文互联网</h2>
+  <p class="section-lead">视频核心逻辑可拆为三层叠加：生理层抢眼球、心理层给情绪、传播层降门槛。三者缺一，都难以形成"统治级"传播。</p>
+
+  <div class="figure">
+    <h3>视锥细胞响应示意：黄色的"双通道"优势</h3>
+    <p class="cap">人眼三种视锥细胞分别对短波（S/蓝）、中波（M/绿）、长波（L/红）敏感。黄光（约 570–590nm）恰好同时强烈激活 L 与 M 两条通道。</p>
+    <svg viewBox="0 0 900 300" role="img" aria-label="视锥细胞光谱响应示意图">
+      <defs>
+        <linearGradient id="spectrum" x1="0" y1="0" x2="1" y2="0">
+          <stop offset="0" stop-color="#7b3fbf"/><stop offset=".2" stop-color="#3b6fd4"/>
+          <stop offset=".4" stop-color="#3bb54a"/><stop offset=".6" stop-color="#e8d21f"/>
+          <stop offset=".75" stop-color="#f08c1f"/><stop offset="1" stop-color="#d43b3b"/>
+        </linearGradient>
+      </defs>
+      <!-- 坐标轴 -->
+      <line x1="70" y1="230" x2="850" y2="230" stroke="#c9c4b8" stroke-width="1.5"/>
+      <line x1="70" y1="230" x2="70" y2="40" stroke="#c9c4b8" stroke-width="1.5"/>
+      <text x="40" y="52" font-size="12" fill="#9aa1ab">响应</text>
+      <text x="800" y="252" font-size="12" fill="#9aa1ab">波长 nm</text>
+      <!-- S 曲线 -->
+      <path d="M 90 230 C 130 60, 190 60, 240 230" fill="none" stroke="#4a90d9" stroke-width="3" opacity=".85"/>
+      <text x="130" y="80" font-size="13" fill="#4a90d9" font-weight="700">S 锥（蓝）</text>
+      <!-- M 曲线 -->
+      <path d="M 220 230 C 330 40, 470 40, 580 230" fill="none" stroke="#3bb54a" stroke-width="3" opacity=".85"/>
+      <text x="330" y="60" font-size="13" fill="#3bb54a" font-weight="700">M 锥（绿）</text>
+      <!-- L 曲线 -->
+      <path d="M 330 230 C 460 30, 640 30, 780 230" fill="none" stroke="#d4574a" stroke-width="3" opacity=".85"/>
+      <text x="600" y="52" font-size="13" fill="#d4574a" font-weight="700">L 锥（红）</text>
+      <!-- 黄色区间 -->
+      <rect x="480" y="40" width="90" height="190" fill="#f5b800" opacity=".16"/>
+      <line x1="525" y1="40" x2="525" y2="230" stroke="#c99a2e" stroke-width="2" stroke-dasharray="5 4"/>
+      <text x="452" y="30" font-size="14" fill="#a07d1c" font-weight="800">黄光 570–590nm</text>
+      <text x="430" y="272" font-size="12" fill="#a07d1c">L + M 双通道同时激活 → 感知亮度最高</text>
+      <!-- 光谱条 -->
+      <rect x="70" y="286" width="780" height="8" rx="4" fill="url(#spectrum)"/>
+      <text x="70" y="282" font-size="10" fill="#9aa1ab">400</text>
+      <text x="820" y="282" font-size="10" fill="#9aa1ab">700</text>
+    </svg>
+    <p class="fig-note">示意图，非精确测量曲线。依据视觉生理学常识：明视觉光谱光视效率峰值约 555nm，黄色区间综合亮度感知居前列。</p>
+  </div>
+
+  <div class="mech-grid">
+    <div class="mech" style="--mc:#f5b800"><span class="num">LAYER 1 · 生理</span><h3>毫秒级抢眼球</h3><p>黄光双通道叠加信号，在信息流密集的聊天界面中最先突破视觉阈值。小黄脸、滑稽、奶龙都受益于此。</p></div>
+    <div class="mech" style="--mc:#e08a3c"><span class="num">LAYER 2 · 心理</span><h3>快乐 + 警示 + 戏谑</h3><p>黄色自带活力与亲和暗示，"很黄"谐音又添话题张力，情绪表达既安全又高效。</p></div>
+    <div class="mech" style="--mc:#c99a2e"><span class="num">LAYER 3 · 传播</span><h3>低门槛模因裂变</h3><p>黄豆脸模板空白度高、极易加字二创，"低创作门槛 × 高共鸣"契合病毒传播，最终孵化为商业 IP。</p></div>
+  </div>
+</section>
+
+<!-- S2 颜色档案 -->
+<section class="section" id="s2">
+  <div class="kicker">CHAPTER 02</div>
+  <h2>2010–2026 爆火表情包颜色档案</h2>
+  <p class="section-lead">以现象级爆火时间为轴，标注每个顶流表情包的主色。颜色分布随时代情绪明显迁移：早期高明度对抗色 → 2024 低饱和治愈色 → 2026 黄色抽象回潮。</p>
+
+  <div class="timeline-stage">
+  <div class="timeline">
+    <div class="t-item" style="--tc:#3a3f47"><img class="t-thumb" src="img/memes/01_panda.jpg" alt="熊猫头表情包" loading="lazy"><div class="t-body"><span class="year">2010 – 至今</span><h4>熊猫头<span class="chip">黑白</span></h4><p>斗图霸主。95 后聊天占比约 31%，话题阅读 78.6 亿+，颜色退位成文字梗的画布。</p></div></div>
+    <div class="t-item" style="--tc:#f5b800"><img class="t-thumb" src="img/memes/02_yellowface.jpg" alt="滑稽小黄脸表情包" loading="lazy"><div class="t-body"><span class="year">2010 – 至今</span><h4>小黄脸 / 黄豆 / 滑稽<span class="chip">黄</span></h4><p>系统级表情垄断者。微信日均 38 亿次发送中，捂脸、呲牙、偷笑常年霸榜。</p></div></div>
+    <div class="t-item" style="--tc:#3a3f47"><img class="t-thumb" src="img/memes/03_mushroom.jpg" alt="蘑菇头表情包" loading="lazy"><div class="t-body"><span class="year">2012 – 至今</span><h4>蘑菇头<span class="chip">黑白</span></h4><p>与熊猫头并列斗图三巨头，版权化运营做成 10 亿级授权生意。</p></div></div>
+    <div class="t-item" style="--tc:#f5b800"><img class="t-thumb" src="img/memes/20_minions.jpg" alt="小黄人表情包" loading="lazy"><div class="t-body"><span class="year">2013 – 2015</span><h4>小黄人<span class="chip">黄 + 蓝</span></h4><p>潘通首个以角色命名的专属色"小黄人黄"，魔性笑声与贱萌动图席卷微信群聊，黄色商业 IP 标杆。</p></div></div>
+    <div class="t-item" style="--tc:#5cb85c"><img class="t-thumb" src="img/memes/04_pepe.jpg" alt="悲伤蛙Pepe表情包" loading="lazy"><div class="t-body"><span class="year">2014 – 2016</span><h4>悲伤蛙 Pepe<span class="chip">绿</span></h4><p>全球丧文化图腾，从 4chan 传入中文全网，脉冲式爆发。</p></div></div>
+    <div class="t-item" style="--tc:#8bc34a"><img class="t-thumb" src="img/memes/05_tuanzi.jpg" alt="长草颜团子表情包" loading="lazy"><div class="t-body"><span class="year">2015 – 2017</span><h4>长草颜团子<span class="chip">白 + 绿</span></h4><p>微信转发百亿次级，白色软糯身体 + 头顶绿草的治愈组合。</p></div></div>
+    <div class="t-item" style="--tc:#e08a3c"><img class="t-thumb" src="img/memes/06_wuhuang.jpg" alt="吾皇万睡表情包" loading="lazy"><div class="t-body"><span class="year">2015 – 2018</span><h4>吾皇万睡<span class="chip">橘白</span></h4><p>高冷傲娇橘白猫，头部国漫 IP、国民级表情包。</p></div></div>
+    <div class="t-item" style="--tc:#a9744f"><img class="t-thumb" src="img/memes/07_bojack.jpg" alt="马男波杰克表情包" loading="lazy"><div class="t-body"><span class="year">2016 – 2017</span><h4>马男波杰克<span class="chip">棕 / 暗色</span></h4><p>丧文化金句刷屏朋友圈，低饱和暗色调呼应抑郁荒诞基调。</p></div></div>
+    <div class="t-item" style="--tc:#5cb85c"><img class="t-thumb" src="img/memes/08_frog.jpg" alt="旅行青蛙表情包" loading="lazy"><div class="t-body"><span class="year">2018.1</span><h4>旅行青蛙<span class="chip">绿</span></h4><p>现象级爆火，霸榜应用商店与全网话题，随后快速退潮。</p></div></div>
+    <div class="t-item" style="--tc:#f5b800"><img class="t-thumb" src="img/memes/21_pikachu.jpg" alt="皮卡丘表情包" loading="lazy"><div class="t-body"><span class="year">2018 – 2019（常青）</span><h4>皮卡丘<span class="chip">黄 + 红腮</span></h4><p>全球第一吸金 IP，"震惊皮卡丘"与真人电影皱眉表情包跨圈刷屏，明黄底色配红脸颊的经典萌系配方。</p></div></div>
+    <div class="t-item" style="--tc:#f28bb4"><img class="t-thumb" src="img/memes/09_loopy.jpg" alt="Loopy露比表情包" loading="lazy"><div class="t-body"><span class="year">2023 – 2024</span><h4>Loopy 露比<span class="chip">粉</span></h4><p>粉色小海狸成"打工人嘴替"，发疯文学 + 萌物反差是流量密码。</p></div></div>
+    <div class="t-item" style="--tc:#a9744f"><img class="t-thumb" src="img/memes/10_capybara.jpg" alt="卡皮巴拉表情包" loading="lazy"><div class="t-body"><span class="year">2024</span><h4>卡皮巴拉<span class="chip">棕</span></h4><p>"情绪稳定"图腾，松弛感代名词，跨界联名极多。</p></div></div>
+    <div class="t-item" style="--tc:#e8b4b8"><img class="t-thumb" src="img/memes/11_chiikawa.jpg" alt="Chiikawa表情包" loading="lazy"><div class="t-body"><span class="year">2024 – 2025</span><h4>Chiikawa 三小只<span class="chip">白 + 蓝 + 黄</span></h4><p>2024 最具统治力 IP：白色吉伊、蓝色小八、黄色乌萨奇，"可爱外表 + 残酷世界"精准击中打工人。</p></div></div>
+    <div class="t-item" style="--tc:#d9c9a3"><img class="t-thumb" src="img/memes/12_linedog.jpg" alt="线条小狗表情包" loading="lazy"><div class="t-body"><span class="year">2024</span><h4>线条小狗<span class="chip">白 + 金</span></h4><p>LINE 年度贴图榜前五、年度黑马，极简线条覆盖高频社交场景。</p></div></div>
+    <div class="t-item" style="--tc:#f5b800"><img class="t-thumb" src="img/memes/13_nailong.jpg" alt="奶龙表情包" loading="lazy"><div class="t-body"><span class="year">2024 – 2025</span><h4>奶龙<span class="chip">黄</span></h4><p>国产 3D 黄色小龙，微信表情热度榜前十，短视频下沉市场基本盘。</p></div></div>
+    <div class="t-item" style="--tc:#a9744f"><img class="t-thumb" src="img/memes/14_butterbear.jpg" alt="黄油小熊表情包" loading="lazy"><div class="t-body"><span class="year">2024 – 2025</span><h4>黄油小熊<span class="chip">棕 + 粉腮红</span></h4><p>"电子布洛芬"，魔性跳舞表情包在微信、小红书疯转。</p></div></div>
+    <div class="t-item" style="--tc:#8d6e63"><img class="t-thumb" src="img/memes/15_labubu.jpg" alt="Labubu表情包" loading="lazy"><div class="t-body"><span class="year">2024 – 2025</span><h4>Labubu<span class="chip">棕 / 粉 / 薄荷</span></h4><p>丑萌全球顶流，初代薄荷色拍出 108 万元，棕色款 82 万元。</p></div></div>
+    <div class="t-item" style="--tc:#b98a68"><img class="t-thumb" src="img/memes/16_sylvanian.jpg" alt="森贝儿家族表情包" loading="lazy"><div class="t-body"><span class="year">2024 – 2025</span><h4>森贝儿家族<span class="chip">棕 / 粉</span></h4><p>植绒毛绒文艺复兴，棕色贵宾犬跳舞表情包刷屏。</p></div></div>
+    <div class="t-item" style="--tc:#f0a828"><img class="t-thumb" src="img/memes/17_lulu.jpg" alt="水豚噜噜表情包" loading="lazy"><div class="t-body"><span class="year">2026</span><h4>水豚噜噜<span class="chip">黄棕 + 橙</span></h4><p>头顶橘子的芒果黄水豚，呆萌委屈表情包与潮玩盲盒双线霸榜，延续暖色系松弛治愈路线。</p></div></div>
+    <div class="t-item" style="--tc:#f5b800"><img class="t-thumb" src="img/memes/18_niulai.png" alt="牛来表情包" loading="lazy"><div class="t-body"><span class="year">2026</span><h4>牛来<span class="chip">黄</span></h4><p>手搓 3D 动画小黄牛凭粗糙抽象建模掀起"反 AI 审丑狂欢"，叠加"牛来了"谐音梗火速出圈。</p></div></div>
+    <div class="t-item" style="--tc:#e69b28"><img class="t-thumb" src="img/memes/19_maodie.jpg" alt="黄色耄耋表情包" loading="lazy"><div class="t-body"><span class="year">2026</span><h4>黄色耄耋<span class="chip">橘黄</span></h4><p>圆头橘猫高辨识度黄色块叠加瞪眼张力神态，在高频斗图与玩梗二创中强势刷屏。</p></div></div>
+  </div>
+  <aside class="t-preview" id="memePreview" aria-live="polite">
+    <div class="t-preview-head">
+      <div class="t-preview-title"><span id="pvName"></span><span class="t-preview-chip" id="pvChip"></span></div>
+      <button type="button" class="t-preview-close" id="pvClose" aria-label="关闭表情包大图">×</button>
+    </div>
+    <img id="pvImg" src="img/memes/01_panda.jpg" alt="">
+    <div class="t-preview-year" id="pvYear"></div>
+  </aside>
+  </div>
+
+  <div class="figure">
+    <h3>爆火 IP 主色分布（按上榜 IP 数量）</h3>
+    <p class="cap">统计口径：上表 21 个现象级表情包 / IP，多色 IP 按主色计一次、辅色不计。</p>
+    <svg viewBox="0 0 900 330" role="img" aria-label="颜色上榜IP数量条形图">
+      <!-- 网格 -->
+      <g stroke="#efece2" stroke-width="1">
+        <line x1="150" y1="20" x2="150" y2="290"/><line x1="230" y1="20" x2="230" y2="290"/>
+        <line x1="310" y1="20" x2="310" y2="290"/><line x1="390" y1="20" x2="390" y2="290"/>
+        <line x1="470" y1="20" x2="470" y2="290"/><line x1="550" y1="20" x2="550" y2="290"/>
+        <line x1="630" y1="20" x2="630" y2="290"/><line x1="710" y1="20" x2="710" y2="290"/>
+        <line x1="790" y1="20" x2="790" y2="290"/><line x1="870" y1="20" x2="870" y2="290"/>
+      </g>
+      <g font-size="12" fill="#9aa1ab" text-anchor="middle">
+        <text x="150" y="308">0</text><text x="230" y="308">1</text><text x="310" y="308">2</text>
+        <text x="390" y="308">3</text><text x="470" y="308">4</text><text x="550" y="308">5</text>
+        <text x="630" y="308">6</text><text x="710" y="308">7</text><text x="790" y="308">8</text><text x="870" y="308">9</text>
+      </g>
+      <!-- 条形：每单位80px -->
+      <g font-size="14" fill="#2b2f36" font-weight="700">
+        <text x="140" y="45" text-anchor="end">黄</text>
+        <rect x="150" y="30" width="720" height="24" rx="6" fill="#f5b800"/>
+        <text x="858" y="47" fill="#7a6224" text-anchor="end" font-size="13">9 个</text>
+
+        <text x="140" y="85" text-anchor="end">棕</text>
+        <rect x="150" y="70" width="400" height="24" rx="6" fill="#a9744f"/>
+        <text x="538" y="87" fill="#fff" text-anchor="end" font-size="13">5 个</text>
+
+        <text x="140" y="125" text-anchor="end">黑白</text>
+        <rect x="150" y="110" width="240" height="24" rx="6" fill="#3a3f47"/>
+        <text x="378" y="127" fill="#fff" text-anchor="end" font-size="13">3 个</text>
+
+        <text x="140" y="165" text-anchor="end">粉</text>
+        <rect x="150" y="150" width="240" height="24" rx="6" fill="#f28bb4"/>
+        <text x="378" y="167" fill="#fff" text-anchor="end" font-size="13">3 个</text>
+
+        <text x="140" y="205" text-anchor="end">白</text>
+        <rect x="150" y="190" width="240" height="24" rx="6" fill="#e8e4da" stroke="#d5d0c2"/>
+        <text x="378" y="207" fill="#8a8574" text-anchor="end" font-size="13">3 个</text>
+
+        <text x="140" y="245" text-anchor="end">绿</text>
+        <rect x="150" y="230" width="240" height="24" rx="6" fill="#5cb85c"/>
+        <text x="378" y="247" fill="#fff" text-anchor="end" font-size="13">3 个</text>
+
+        <text x="140" y="285" text-anchor="end">蓝</text>
+        <rect x="150" y="270" width="80" height="24" rx="6" fill="#4a90d9"/>
+        <text x="218" y="287" fill="#fff" text-anchor="end" font-size="13">1 个</text>
+      </g>
+    </svg>
+    <p class="fig-note">黄色系以 9 个上榜 IP 绝对领跑（小黄脸、小黄人、皮卡丘、奶龙、水豚噜噜、牛来、黄色耄耋等），跨越"系统表情 → 全球经典 IP → 2026 抽象回潮"全周期；棕色以 5 个稳居第二。</p>
+  </div>
+</section>
+
+<!-- S3 传播度排名 -->
+<section class="section" id="s3">
+  <div class="kicker">CHAPTER 03</div>
+  <h2>颜色传播度综合排名</h2>
+  <p class="section-lead">三维打分：爆火 IP 数量 × 持续年限 × 发送量级。传播力 ≈ 视觉唤醒度 × 语义可塑性 × 二创空白度。</p>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>排名</th><th>颜色</th><th>代表 IP</th><th>传播特征</th><th>优势维度</th></tr></thead>
+      <tbody>
+        <tr><td class="rank">🥇 1</td><td><span class="c-dot" style="background:#f5b800"></span>黄</td><td>小黄脸 / 奶龙 / 乌萨奇 / 滑稽</td><td>唯一贯穿 15 年全周期，系统级表情垄断发送量</td><td>生理醒目度</td></tr>
+        <tr><td class="rank">🥈 2</td><td><span class="c-dot" style="background:#a9744f"></span>棕</td><td>卡皮巴拉 / 黄油小熊 / Labubu / 森贝儿 / 马男</td><td>2024 后最大赢家，"毛绒感 = 治愈"</td><td>情绪抚慰力</td></tr>
+        <tr><td class="rank">🥉 3</td><td><span class="c-dot" style="background:#3a3f47"></span>黑白</td><td>熊猫头 / 蘑菇头 / 线条小狗</td><td>发送量实际第一，靠文字梗驱动，颜色只是画布</td><td>梗承载力</td></tr>
+        <tr><td class="rank">4</td><td><span class="c-dot" style="background:#f28bb4"></span>粉</td><td>Loopy / Labubu / 森贝儿</td><td>上升最快，"萌物 + 发疯"反差是流量密码</td><td>反差人设</td></tr>
+        <tr><td class="rank">5</td><td><span class="c-dot" style="background:#e8e4da"></span>白</td><td>颜团子 / 吉伊 / 线条小狗</td><td>治愈系底色，常与绿、金搭配出现</td><td>无害亲和</td></tr>
+        <tr><td class="rank">6</td><td><span class="c-dot" style="background:#5cb85c"></span>绿</td><td>Pepe / 旅行青蛙 / 颜团子草</td><td>脉冲式爆发：2016、2018 两波后沉寂</td><td>事件话题性</td></tr>
+        <tr><td class="rank">7</td><td><span class="c-dot" style="background:#4a90d9"></span>蓝</td><td>小八</td><td>表情包界弱势，品牌界强势（支付宝 / 知乎）</td><td>信任留存</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="figure">
+    <h3>传播力三维雷达：四种头部颜色对比</h3>
+    <p class="cap">五个维度定性评分（1–5）：视觉唤醒、情绪浓度、语义可塑、二创门槛低、日常复用。评分为编辑定性判断，非精确测量。</p>
+    <svg viewBox="0 0 900 420" role="img" aria-label="四色传播力雷达图">
+      <g transform="translate(450,215)">
+        <!-- 网格五边形 -->
+        <g fill="none" stroke="#e6e2d6" stroke-width="1">
+          <polygon points="0,-160 152,-49 94,129 -94,129 -152,-49"/>
+          <polygon points="0,-128 122,-39 75,103 -75,103 -122,-39"/>
+          <polygon points="0,-96 91,-29 56,78 -56,78 -91,-29"/>
+          <polygon points="0,-64 61,-20 38,52 -38,52 -61,-20"/>
+          <polygon points="0,-32 30,-10 19,26 -19,26 -30,-10"/>
+        </g>
+        <g stroke="#e6e2d6"><line x1="0" y1="0" x2="0" y2="-160"/><line x1="0" y1="0" x2="152" y2="-49"/><line x1="0" y1="0" x2="94" y2="129"/><line x1="0" y1="0" x2="-94" y2="129"/><line x1="0" y1="0" x2="-152" y2="-49"/></g>
+        <!-- 轴标签 -->
+        <g font-size="14" fill="#5c6470" font-weight="700" text-anchor="middle">
+          <text x="0" y="-176">视觉唤醒</text>
+          <text x="185" y="-45">情绪浓度</text>
+          <text x="112" y="152">语义可塑</text>
+          <text x="-112" y="152">二创门槛低</text>
+          <text x="-185" y="-45">日常复用</text>
+        </g>
+        <!-- 黄 5,4,4,5,5 -->
+        <polygon points="0,-160 122,-39 75,103 -94,129 -152,-49" fill="#f5b80033" stroke="#f5b800" stroke-width="2.5"/>
+        <!-- 棕 2,5,4,4,5 -->
+        <polygon points="0,-64 152,-49 75,103 -75,103 -152,-49" fill="#a9744f2e" stroke="#a9744f" stroke-width="2.5"/>
+        <!-- 黑白 2,4,5,5,5 -->
+        <polygon points="0,-64 122,-39 94,129 -94,129 -152,-49" fill="#3a3f4722" stroke="#3a3f47" stroke-width="2.5"/>
+        <!-- 粉 3,5,5,4,4 -->
+        <polygon points="0,-96 152,-49 94,129 -75,103 -122,-39" fill="#f28bb42e" stroke="#f28bb4" stroke-width="2.5"/>
+      </g>
+      <!-- 图例 -->
+      <g font-size="14" font-weight="700">
+        <rect x="240" y="392" width="14" height="14" rx="4" fill="#f5b800"/><text x="260" y="404" fill="#5c6470">黄</text>
+        <rect x="330" y="392" width="14" height="14" rx="4" fill="#a9744f"/><text x="350" y="404" fill="#5c6470">棕</text>
+        <rect x="420" y="392" width="14" height="14" rx="4" fill="#3a3f47"/><text x="440" y="404" fill="#5c6470">黑白</text>
+        <rect x="520" y="392" width="14" height="14" rx="4" fill="#f28bb4"/><text x="540" y="404" fill="#5c6470">粉</text>
+      </g>
+    </svg>
+    <p class="fig-note">黄色赢在"视觉唤醒 + 日常复用"双满格；棕色视觉唤醒最低却情绪浓度最高——说明当代传播可以不走眼球路线，走人心路线。</p>
+  </div>
+</section>
+
+<!-- S4 其他颜色 -->
+<section class="section" id="s4">
+  <div class="kicker">CHAPTER 04</div>
+  <h2>除黄色外，各颜色的传播逻辑</h2>
+  <p class="section-lead">黄赢在生理，红赢在情绪，粉赢在人设，绿赢在梗，棕赢在治愈，蓝赢在信任，黑白赢在承载。</p>
+  <div class="concl-grid">
+    <div class="concl" style="--cc:#e05252"><h3>红 · 情绪烈度第一</h3><p>长波最醒目、唤醒度最高：紧迫、喜庆、心跳加速。红包、点赞红心、锦鲤刷屏、Supreme 红底白字。适合"强情绪"传播节点，日常聊天复用弱于黄。</p></div>
+    <div class="concl" style="--cc:#f28bb4"><h3>粉 · 上升最快</h3><p>低攻击性 + 高甜度，"可爱 = 无害"触发保护欲。Loopy、玲娜贝儿、芭比粉营销。"粉色萌物 + 发疯文学"的反差萌是当下流量密码。</p></div>
+    <div class="concl" style="--cc:#a9744f"><h3>棕 · 当代情绪解药</h3><p>毛绒质感 = 治愈与陪伴。卡皮巴拉的松弛、黄油小熊的"电子布洛芬"、森贝儿的陪伴感。低饱和暖色对应"精神按摩"需求，2024 后霸榜。</p></div>
+    <div class="concl" style="--cc:#5cb85c"><h3>绿 · 靠梗不靠色</h3><p>视网膜对绿光敏感峰值（555nm）久看不累，但传播靠语义梗："绿帽""原谅色"、悲伤蛙、旅行青蛙。事件脉冲式爆发，缺乏日常复用场景。</p></div>
+    <div class="concl" style="--cc:#4a90d9"><h3>蓝 · 品牌强、表情弱</h3><p>信任、冷静、科技感，全球好感度常年第一。支付宝蓝、知乎蓝。唤醒度低导致表情包传播弱，但品牌留存力最强。</p></div>
+    <div class="concl" style="--cc:#3a3f47"><h3>黑白 · 梗的画布</h3><p>高对比 + 反叛 + 丧文化。熊猫头 31% 占比证明：颜色可以退居画布，让文字情绪当主角。传播的终极载体是情绪，不是色相。</p></div>
+  </div>
+</section>
+
+<!-- S5 结论 -->
+<section class="section" id="s5">
+  <div class="kicker">CHAPTER 05</div>
+  <h2>核心结论</h2>
+  <div class="pull">黄赢眼球，棕赢人心，黑白赢斗图，粉赢反差。</div>
+  <div class="concl-grid">
+    <div class="concl" style="--cc:#f5b800"><h3>① 黄是"基础设施"，棕是"新贵"</h3><p>黄靠生理醒目度垄断系统表情十五年；棕靠毛绒治愈感垄断 2024 后的 IP 表情。时代情绪从"斗图攻击"转向"精神按摩"，颜色随之从高明度转向低饱和暖色。</p></div>
+    <div class="concl" style="--cc:#a9744f"><h3>② 低饱和暖色 = 当代情绪解药</h3><p>卡皮巴拉、黄油小熊、森贝儿全是"毛绒棕粉"，对应松弛感与"电子布洛芬"需求。做内容借势时，治愈系暖色比刺激色更贴合当下情绪。</p></div>
+    <div class="concl" style="--cc:#5cb85c"><h3>③ 绿色靠事件脉冲，不靠日常</h3><p>Pepe 与旅行青蛙都是爆红后快速退潮。缺乏日常聊天场景复用性的颜色，传播呈脉冲状，难以形成长期统治。</p></div>
+    <div class="concl" style="--cc:#3a3f47"><h3>④ 颜色是放大器，情绪是燃料</h3><p>熊猫头以黑白画布拿下 31% 发送占比：当颜色退位，文字情绪照样统治。</p></div>
+  </div>
+</section>
+
+</main>
+
+<script>
+(function(){
+  var root = document.documentElement;
+  var buttons = document.querySelectorAll('.swatch');
+  var brandDot = document.querySelector('.brand i');
+  buttons.forEach(function(btn){
+    btn.addEventListener('click', function(){
+      var theme = btn.getAttribute('data-theme');
+      if (theme === 'yellow') {
+        root.removeAttribute('data-theme');
+      } else {
+        root.setAttribute('data-theme', theme);
+      }
+      buttons.forEach(function(b){
+        var active = b === btn;
+        b.classList.toggle('is-active', active);
+        b.setAttribute('aria-pressed', active ? 'true' : 'false');
+        b.classList.remove('is-popping');
+      });
+      void btn.offsetWidth;
+      btn.classList.add('is-popping');
+      if (brandDot) {
+        brandDot.style.transform = 'scale(1.35)';
+        setTimeout(function(){ brandDot.style.transform = ''; }, 240);
+      }
+    });
+    btn.addEventListener('animationend', function(){
+      btn.classList.remove('is-popping');
+    });
+  });
+
+  var preview = document.getElementById('memePreview');
+  var pvImg = document.getElementById('pvImg');
+  var pvName = document.getElementById('pvName');
+  var pvChip = document.getElementById('pvChip');
+  var pvYear = document.getElementById('pvYear');
+  var pvClose = document.getElementById('pvClose');
+  var items = document.querySelectorAll('.timeline .t-item');
+  var pinnedItem = null;
+  var shownItem = null;
+
+  function syncSelected(){
+    items.forEach(function(el){ el.classList.toggle('is-selected', el === pinnedItem); });
+  }
+
+  function hidePreview(){
+    if (!preview) return;
+    preview.classList.remove('is-open', 'is-switching');
+    shownItem = null;
+  }
+
+  function unpinAll(){
+    pinnedItem = null;
+    syncSelected();
+    hidePreview();
+  }
+
+  function renderPreview(item, animate){
+    var img = item.querySelector('.t-thumb');
+    var h4 = item.querySelector('h4');
+    var chip = item.querySelector('.chip');
+    var year = item.querySelector('.year');
+    var tc = item.style.getPropertyValue('--tc').trim() || '#f5b800';
+    preview.style.setProperty('--pc', tc);
+    pvImg.src = img.getAttribute('src');
+    pvImg.alt = img.getAttribute('alt') || '';
+    pvName.textContent = h4 && h4.firstChild ? h4.firstChild.nodeValue.trim() : '';
+    pvChip.textContent = chip ? chip.textContent.trim() : '';
+    pvYear.textContent = year ? year.textContent.trim() : '';
+    shownItem = item;
+    preview.classList.remove('is-switching');
+    if (animate) {
+      void pvImg.offsetWidth;
+      preview.classList.add('is-switching');
+    }
+    preview.classList.add('is-open');
+  }
+
+  items.forEach(function(item){
+    var thumb = item.querySelector('.t-thumb');
+    if (!thumb) return;
+    item.tabIndex = 0;
+    thumb.addEventListener('mouseenter', function(){
+      if (shownItem !== item || !preview.classList.contains('is-open')) {
+        renderPreview(item, true);
+      }
+    });
+    thumb.addEventListener('mouseleave', function(){
+      if (pinnedItem) {
+        if (shownItem !== pinnedItem) renderPreview(pinnedItem, false);
+      } else {
+        hidePreview();
+      }
+    });
+    item.addEventListener('click', function(){
+      if (pinnedItem === item) {
+        unpinAll();
+      } else {
+        var changed = shownItem !== item || !preview.classList.contains('is-open');
+        pinnedItem = item;
+        syncSelected();
+        renderPreview(item, changed);
+      }
+    });
+    item.addEventListener('keydown', function(e){
+      if (e.key === 'Enter' || e.key === ' ') {
+        e.preventDefault();
+        item.click();
+      }
+    });
+  });
+
+  if (pvClose) pvClose.addEventListener('click', unpinAll);
+  if (pvImg) pvImg.addEventListener('animationend', function(){ preview.classList.remove('is-switching'); });
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape') unpinAll();
+  });
+})();
+</script>
+</body>
+</html>
